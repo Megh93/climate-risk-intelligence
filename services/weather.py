@@ -1,9 +1,14 @@
 import time
+import logging
 import requests
+
+logger = logging.getLogger(__name__)
 
 GEO_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+
+HEADERS = {"User-Agent": "ClimateRiskIntelligence/1.0 (portfolio project)"}
 
 _cache = {}
 CACHE_TTL = 600
@@ -15,11 +20,19 @@ def _get(url, params):
     if key in _cache and now - _cache[key][0] < CACHE_TTL:
         return _cache[key][1]
 
-    response = requests.get(url, params=params, timeout=10)
-    response.raise_for_status()
-    data = response.json()
-    _cache[key] = (now, data)
-    return data
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = requests.get(url, params=params, headers=HEADERS, timeout=20)
+            response.raise_for_status()
+            data = response.json()
+            _cache[key] = (now, data)
+            return data
+        except requests.RequestException as error:
+            last_error = error
+            logger.error("Open-Meteo request failed (attempt %s) url=%s error=%r", attempt + 1, url, error)
+            time.sleep(1.5 * (attempt + 1))
+    raise last_error
 
 
 def search_city(query, count=5):
