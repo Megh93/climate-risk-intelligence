@@ -5,6 +5,9 @@ const resultBox = document.getElementById("result");
 const saveBtn = document.getElementById("save-btn");
 const savedList = document.getElementById("saved-list");
 
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";
+
 const COLORS = {
   Low: "#10b981",
   Moderate: "#f59e0b",
@@ -41,6 +44,36 @@ function setStatus(message, isError = false) {
 
 function fmt(value, unit) {
   return value === null || value === undefined ? "-" : `${value}${unit}`;
+}
+
+async function fetchForecast(lat, lon) {
+  const params = new URLSearchParams({
+    latitude: lat,
+    longitude: lon,
+    current: "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,weather_code",
+    daily: "temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max",
+    forecast_days: "7",
+    timezone: "auto",
+  });
+  const response = await fetch(`${FORECAST_URL}?${params}`);
+  if (!response.ok) throw new Error("forecast failed");
+  return response.json();
+}
+
+async function fetchAir(lat, lon) {
+  try {
+    const params = new URLSearchParams({
+      latitude: lat,
+      longitude: lon,
+      current: "us_aqi,pm2_5,pm10",
+      timezone: "auto",
+    });
+    const response = await fetch(`${AIR_URL}?${params}`);
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (error) {
+    return null;
+  }
 }
 
 searchInput.addEventListener("input", () => {
@@ -94,13 +127,22 @@ function renderSuggestions(places) {
 async function loadRisk(place) {
   setStatus("Loading climate data...");
   resultBox.classList.add("hidden");
-  const params = new URLSearchParams({
-    lat: place.lat,
-    lon: place.lon,
-    name: place.name,
-  });
   try {
-    const response = await fetch(`/api/risk?${params}`);
+    const [forecast, air] = await Promise.all([
+      fetchForecast(place.lat, place.lon),
+      fetchAir(place.lat, place.lon),
+    ]);
+    const response = await fetch("/api/risk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: place.name,
+        lat: place.lat,
+        lon: place.lon,
+        forecast,
+        air,
+      }),
+    });
     const data = await response.json();
     if (!response.ok) {
       setStatus(data.error || "Something went wrong.", true);
@@ -112,7 +154,7 @@ async function loadRisk(place) {
     renderResult(data, where);
     setStatus("");
   } catch (error) {
-    setStatus("Could not reach the server. Please try again.", true);
+    setStatus("Could not fetch climate data. Please try again.", true);
   }
 }
 

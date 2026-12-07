@@ -5,7 +5,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash, jso
 from flask_login import (LoginManager, login_user, logout_user,
                          login_required, current_user)
 from models import db, User, SavedLocation
-from services.weather import search_city, get_forecast, get_air_quality
+from services.weather import search_city
 from services.risk import compute_risk
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$")
@@ -111,26 +111,28 @@ def api_search():
         return jsonify({"error": "Search service unavailable"}), 502
 
 
-@app.route("/api/risk")
+@app.route("/api/risk", methods=["POST"])
 def api_risk():
-    try:
-        lat = float(request.args.get("lat"))
-        lon = float(request.args.get("lon"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "Valid lat and lon are required"}), 400
+    payload = request.get_json(silent=True) or {}
+    forecast = payload.get("forecast")
+    air = payload.get("air")
+
+    if not isinstance(forecast, dict) or "daily" not in forecast or "current" not in forecast:
+        return jsonify({"error": "Invalid forecast data"}), 400
+    if air is not None and not isinstance(air, dict):
+        air = None
 
     try:
-        forecast = get_forecast(lat, lon)
-        air = get_air_quality(lat, lon)
         result = compute_risk(forecast, air)
-        result["location"] = {
-            "name": request.args.get("name", ""),
-            "lat": lat,
-            "lon": lon,
-        }
-        return jsonify(result)
-    except requests.RequestException:
-        return jsonify({"error": "Could not fetch climate data"}), 502
+    except (TypeError, ValueError, KeyError):
+        return jsonify({"error": "Could not compute risk"}), 400
+
+    result["location"] = {
+        "name": str(payload.get("name", ""))[:120],
+        "lat": payload.get("lat"),
+        "lon": payload.get("lon"),
+    }
+    return jsonify(result)
 
 
 @app.route("/compare")
