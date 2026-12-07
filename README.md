@@ -8,7 +8,9 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?logo=chartdotjs&logoColor=white)
 
-**Live demo:** _coming soon_
+**Live demo:** [https://climate-risk-intelligence.onrender.com](https://climate-risk-intelligence.onrender.com)
+
+> Hosted on Render's free plan, so the first load may take 30 to 60 seconds while the server wakes up.
 
 ## Screenshots
 
@@ -26,18 +28,21 @@ This project covers every layer of a web application, from the browser to the da
 
 | Layer | What it does | Technology | Files |
 |---|---|---|---|
-| **Frontend** | Pages, responsive dark UI, interactive charts, live city search | HTML, CSS, JavaScript, Chart.js | `templates/`, `static/` |
+| **Frontend** | Pages, responsive dark UI, interactive charts, live city search, client-side data fetching | HTML, CSS, JavaScript, Chart.js | `templates/`, `static/` |
 | **Backend** | Routing, authentication, REST API, risk engine | Python, Flask, Flask-Login | `app.py`, `services/` |
 | **Database** | Users and saved locations | SQLite, SQLAlchemy | `models.py` |
-| **External API** | Live weather, forecast and air quality | Open-Meteo | `services/weather.py` |
+| **External API** | Live weather, forecast and air quality | Open-Meteo | `services/weather.py`, `static/js/` |
+| **Hosting** | Production deployment with auto-deploy from GitHub | Render, Gunicorn | `requirements.txt` |
 
 ### How a request flows
 
-1. The user searches a city in the browser (JavaScript calls `/api/search`).
-2. Flask asks the Open-Meteo geocoding API for matching places.
-3. The user picks a place, and JavaScript calls `/api/risk`.
-4. The backend fetches forecast and air-quality data, then the risk engine computes the scores.
+1. The user searches a city (JavaScript calls `/api/search`, Flask proxies the Open-Meteo geocoding API).
+2. The user picks a place. The browser fetches live forecast and air-quality data directly from Open-Meteo.
+3. The browser sends that data to `POST /api/risk`.
+4. The Flask risk engine computes the hazard scores and overall level.
 5. The browser renders risk cards, a gauge and charts from the JSON response.
+
+> Weather data is fetched client-side because Open-Meteo rate-limits shared server IPs on free hosting (HTTP 429). Scoring stays on the backend.
 
 ## Features
 
@@ -48,7 +53,8 @@ This project covers every layer of a web application, from the browser to the da
 - **7-day trends:** interactive temperature and rainfall charts
 - **City comparison:** put two locations side by side and see which has the lower risk
 - **Saved locations:** save favourite cities to your account and reopen them in one click
-- **Response caching:** 10-minute cache to reduce API calls
+- **Live search:** city autocomplete via the Open-Meteo geocoding API
+- **Responsive design:** works on desktop and mobile
 
 ## How the risk score works
 
@@ -68,7 +74,7 @@ The overall score weights the worst hazard at 50% and the average of all four at
 ## Getting Started
 
 ```bash
-git clone https://github.com/megh93/climate-risk-intelligence.git
+git clone https://github.com/Megh93/climate-risk-intelligence.git
 cd climate-risk-intelligence
 python -m venv venv
 venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
@@ -78,11 +84,21 @@ python app.py
 
 Open `http://127.0.0.1:5000` in your browser.
 
-For production, set a strong secret key:
+For production, set a strong secret key as an environment variable:
 
 ```bash
 SECRET_KEY=your-long-random-string
 ```
+
+## Deployment
+
+Deployed on [Render](https://render.com) as a Web Service.
+
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `gunicorn app:app`
+- **Environment variable:** `SECRET_KEY`
+
+Every push to `main` triggers an automatic redeploy.
 
 ## Project Structure
 
@@ -91,20 +107,21 @@ climate-risk-intelligence/
 ├── app.py              # Flask app, routes, auth, API
 ├── models.py           # User and SavedLocation models
 ├── services/
-│   ├── weather.py      # Open-Meteo client with caching
+│   ├── weather.py      # Open-Meteo geocoding client
 │   └── risk.py         # Risk score engine
 ├── templates/          # HTML pages (Jinja2)
-└── static/
-    ├── css/style.css
-    └── js/             # Dashboard and compare logic
+├── static/
+│   ├── css/style.css
+│   └── js/             # Dashboard and compare logic
+└── screenshots/
 ```
 
 ## Future Improvements
 
 - Email verification for new accounts
+- PostgreSQL for persistent production storage (the free-tier SQLite file can reset on redeploy)
 - Historical climate data and long-term trends
 - Interactive map view
-- PostgreSQL for persistent production storage
 - Downloadable risk reports
 
 ## Data Source
@@ -113,4 +130,4 @@ Weather, forecast and air-quality data by [Open-Meteo](https://open-meteo.com/).
 
 ## Author
 
-**Maria Ahmmad** · [GitHub](https://github.com/megh93)
+**Maria Ahmmad** · [GitHub](https://github.com/Megh93)
