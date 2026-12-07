@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Climate Risk Intelligence{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<main class="dash">
+  <div class="dash-head">
+    <div>
+      <h1>Hello, {{ current_user.name.split()[0] }}</h1>
+      <p class="muted">Search any city to see its climate risk.</p>
+    </div>
+    <div class="search-box">
+      <input type="text" id="search" placeholder="Search a city, e.g. Dhaka, Tokyo, Miami" autocomplete="off">
+      <ul id="suggestions" class="suggestions"></ul>
+    </div>
+  </div>
+
+  <div class="panel saved-panel">
+    <h3>Saved locations</h3>
+    <div id="saved-list" class="saved-list"></div>
+  </div>
+
+  <div id="status" class="status"></div>
+
+  <div id="result" class="hidden">
+    <div class="place-row">
+      <h2 id="place-title" class="place-title"></h2>
+      <button id="save-btn" class="btn btn-outline save-btn">☆ Save location</button>
+    </div>
+
+    <div class="top-grid">
+      <div class="panel overall">
+        <div class="gauge" id="gauge"><div class="gauge-inner"><span id="gauge-score">0</span><small>/100</small></div></div>
+        <div class="overall-text">
+          <span class="muted">Overall climate risk</span>
+          <strong id="overall-level"></strong>
+        </div>
+      </div>
+
+      <div class="panel current">
+        <h3>Current conditions</h3>
+        <div class="stats">
+          <div><span id="c-temp">-</span><small>Temperature</small></div>
+          <div><span id="c-feels">-</span><small>Feels like</small></div>
+          <div><span id="c-hum">-</span><small>Humidity</small></div>
+          <div><span id="c-wind">-</span><small>Wind</small></div>
+          <div><span id="c-aqi">-</span><small>Air quality (AQI)</small></div>
+          <div><span id="c-pm">-</span><small>PM2.5</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="risk-grid" id="risk-grid"></div>
+
+    <div class="chart-grid">
+      <div class="panel"><h3>7-day temperature (°C)</h3><canvas id="tempChart"></canvas></div>
+      <div class="panel"><h3>7-day rainfall (mm)</h3><canvas id="rainChart"></canvas></div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

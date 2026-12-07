@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Login | Climate Risk Intelligence{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h2>Welcome back</h2>
+  <p class="muted">Log in to view your saved locations.</p>
+  <form method="POST">
+    <label>Email</label>
+    <input type="email" name="email" maxlength="120"
+           pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}"
+           title="Enter a valid email like name@example.com" required>
+    <label>Password</label>
+    <input type="password" name="password" required>
+    <button type="submit" class="btn btn-block">Log In</button>
+  </form>
+  <p class="muted">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+</div>
+{% endblock %}

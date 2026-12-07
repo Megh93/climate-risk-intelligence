@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="hero-grid"></div>
+
+  <!-- অ্যানিমেটেড গ্লোব (SVG) -->
+  <svg class="hero-globe" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="globeFill" cx="35%" cy="35%" r="75%">
+        <stop offset="0%" stop-color="#1e3a6e"/>
+        <stop offset="60%" stop-color="#0b1a3a"/>
+        <stop offset="100%" stop-color="#050b1a"/>
+      </radialGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="70%" stop-color="#22d3ee" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.35"/>
+      </radialGradient>
+    </defs>
+    <circle cx="250" cy="250" r="245" fill="url(#glow)"/>
+    <circle cx="250" cy="250" r="200" fill="url(#globeFill)" stroke="#22d3ee" stroke-opacity="0.5" stroke-width="1.5"/>
+    <g class="globe-spin" fill="none" stroke="#22d3ee" stroke-opacity="0.28" stroke-width="1">
+      <ellipse cx="250" cy="250" rx="200" ry="70"/>
+      <ellipse cx="250" cy="250" rx="200" ry="140"/>
+      <ellipse cx="250" cy="250" rx="70" ry="200"/>
+      <ellipse cx="250" cy="250" rx="140" ry="200"/>
+      <line x1="50" y1="250" x2="450" y2="250"/>
+      <line x1="250" y1="50" x2="250" y2="450"/>
+    </g>
+    <!-- রিস্ক হটস্পট -->
+    <circle class="pulse" cx="210" cy="190" r="6" fill="#ef4444"/>
+    <circle class="pulse d2" cx="300" cy="260" r="6" fill="#f59e0b"/>
+    <circle class="pulse d3" cx="240" cy="320" r="6" fill="#22d3ee"/>
+  </svg>
+
+  <div class="hero-content">
+    <span class="badge">● Live environmental data</span>
+    <h1><span class="gradient-text">Climate Risk</span><br>Intelligence</h1>
+    <p>Know your climate risk before it hits. Real-time insights for any city, in seconds.</p>
+    <div class="hero-actions">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn">Open Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('signup') }}" class="btn">Get Started Free</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline">Log In</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <h2 class="section-title">Everything you need to understand climate risk</h2>
+  <p class="section-sub">Reliable environmental data, turned into clear decisions.</p>
+  <div class="features">
+    <div class="feature-card">
+      <div class="icon">🌡️</div>
+      <h3>Live Conditions</h3>
+      <p>Current weather and air quality for any city worldwide.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">⚠️</div>
+      <h3>Disaster Risk Score</h3>
+      <p>Heatwave, flood, storm and pollution risk, scored from 0 to 100.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">📈</div>
+      <h3>Climate Trends</h3>
+      <p>Interactive charts showing how temperature and rainfall are changing.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">⚖️</div>
+      <h3>Compare Cities</h3>
+      <p>Put two locations side by side and see which is safer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">How it works</h2>
+  <p class="section-sub">Three steps, no setup.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><h3>Search</h3><p>Type any city in the world.</p></div>
+    <div class="step"><div class="step-num">2</div><h3>Analyze</h3><p>We pull live data and compute risk scores.</p></div>
+    <div class="step"><div class="step-num">3</div><h3>Decide</h3><p>Save locations and track them over time.</p></div>
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Ready to check your city?</h2>
+  <p>Create a free account and start monitoring climate risk today.</p>
+  {% if not current_user.is_authenticated %}
+    <a href="{{ url_for('signup') }}" class="btn">Create Free Account</a>
+  {% else %}
+    <a href="{{ url_for('dashboard') }}" class="btn">Go to Dashboard</a>
+  {% endif %}
+</section>
+
+<footer>© 2026 Climate Risk Intelligence · Data by Open-Meteo</footer>
+
+{% endblock %}
